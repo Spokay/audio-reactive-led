@@ -15,19 +15,27 @@ namespace audio {
     public:
         explicit AudioHelper(const AudioSampler &audio_sampler);
 
-        static std::complex<double> readOneSample();
-
-        static std::array<std::complex<double>, MIC_BUFFER_SIZE> iterativeFFT(
-            const std::array<std::complex<double>, MIC_BUFFER_SIZE> &inputBuffer,
-            std::array<std::complex<double>, MIC_BUFFER_SIZE> &outputBuffer
+        static std::array<std::complex<float>, MIC_BUFFER_SIZE> iterativeFFT(
+            const std::array<std::complex<float>, MIC_BUFFER_SIZE> &inputBuffer,
+            std::array<std::complex<float>, MIC_BUFFER_SIZE> &outputBuffer
         );
+
+        // esp-dsp radix-2 FFT (assembly-optimized for the ESP32). Call initEspDspFFT() once first.
+        static bool initEspDspFFT();
+        static void espDspFFT(
+            const std::array<std::complex<float>, MIC_BUFFER_SIZE> &inputBuffer,
+            std::array<std::complex<float>, MIC_BUFFER_SIZE> &outputBuffer
+        );
+
+        // Runs both FFTs on the same test signal; returns the max bin difference relative to the peak.
+        static float compareFFTImplementations();
 
     private:
         AudioSampler audioSampler;
 
         static void bitsReverseCopy(
-            const std::array<std::complex<double>, MIC_BUFFER_SIZE> &inputBuffer,
-            std::array<std::complex<double>, MIC_BUFFER_SIZE> &outputBuffer
+            const std::array<std::complex<float>, MIC_BUFFER_SIZE> &inputBuffer,
+            std::array<std::complex<float>, MIC_BUFFER_SIZE> &outputBuffer
         );
 
         static unsigned int reverseBits(unsigned int n, int numBits);

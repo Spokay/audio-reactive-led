@@ -1,11 +1,11 @@
 #include <Arduino.h>
 
-#include "state/AudioStateMachine.h"
+#include "audio/AudioTaskManager.h"
 
-auto *audioSampler = new audio::AudioSampler();
-auto *audioHelper = new audio::AudioHelper(*audioSampler);
-auto *ledHelper = new led::LEDHelper();
-auto *audioStateMachine = new state::AudioStateMachine(*audioHelper, *ledHelper);
+static auto *audioSampler = new audio::AudioSampler();
+static auto *audioHelper = new audio::AudioHelper(*audioSampler);
+static auto *ledHelper = new led::LEDHelper();
+static auto *audioStateMachine = new state::AudioTaskManager(*audioHelper, *ledHelper);
 
 void setup() {
     Serial.begin(115200);
@@ -17,9 +17,8 @@ void setup() {
     audioStateMachine->init();
 
     Serial.println("Initialization complete!");
+    audioStateMachine->launchTasks();
 }
 
-void loop() {
-    const state::AudioState currentState = audioStateMachine->getCurrentState();
-    audioStateMachine->processState(currentState);
-}
+// Work runs in FreeRTOS tasks; the Arduino loop task is no longer needed.
+void loop() { vTaskDelete(nullptr); }

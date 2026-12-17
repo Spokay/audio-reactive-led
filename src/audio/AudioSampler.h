@@ -9,8 +9,7 @@
 namespace audio {
     class AudioSampler {
     private:
-        float phase = 0.0;
-        float sampleRate = 8000.0;
+        static constexpr unsigned long SAMPLE_RATE = 8000;
         unsigned long sampleCount = 0;
 
     public:

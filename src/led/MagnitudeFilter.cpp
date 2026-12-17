@@ -6,24 +6,24 @@
 #include <cmath>
 
 namespace led {
-    double MagnitudeFilter::calculateNoiseFloor(
-        const std::array<std::complex<double>, MIC_BUFFER_SIZE> &fftOutput
+    float MagnitudeFilter::calculateNoiseFloor(
+        const std::array<float, MIC_BUFFER_SIZE / 2> &magnitudes
     ) {
         constexpr int usableBins = MIC_BUFFER_SIZE / 2;
-        double noiseFloor = 0.0;
+        float noiseFloor = 0.0f;
 
         for (int i = MIN_FREQ_BIN; i < usableBins; ++i) {
-            noiseFloor += std::abs(fftOutput[i]);
+            noiseFloor += magnitudes[i];
         }
 
         return noiseFloor / (usableBins - MIN_FREQ_BIN);
     }
 
-    double MagnitudeFilter::calculateDynamicThreshold(const double noiseFloor) {
+    float MagnitudeFilter::calculateDynamicThreshold(const float noiseFloor) {
         return noiseFloor * THRESHOLD_MULTIPLIER;
     }
 
-    bool MagnitudeFilter::isAboveThreshold(const double magnitude, const double threshold) {
+    bool MagnitudeFilter::isAboveThreshold(const float magnitude, const float threshold) {
         return magnitude > threshold;
     }
 } // led

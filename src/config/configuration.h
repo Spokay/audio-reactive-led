@@ -27,5 +27,8 @@ namespace config {
 
 #define MIN_FREQ_BIN 2
 
+// Continuous (DMA) ADC sample rate: 20 kHz is the ESP32 hardware minimum in this mode.
+#define ADC_SAMPLE_RATE_HZ 20000
+
 }
 #endif //AUDIO_REACTIVE_LED_LEDCONFIGURATION_H

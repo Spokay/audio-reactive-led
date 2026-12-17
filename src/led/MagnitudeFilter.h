@@ -12,16 +12,16 @@
 namespace led {
     class MagnitudeFilter {
     public:
-        static double calculateNoiseFloor(
-            const std::array<std::complex<double>, MIC_BUFFER_SIZE> &fftOutput
+        static float calculateNoiseFloor(
+            const std::array<float, MIC_BUFFER_SIZE / 2> &magnitudes
         );
 
-        static double calculateDynamicThreshold(double noiseFloor);
+        static float calculateDynamicThreshold(float noiseFloor);
 
-        static bool isAboveThreshold(double magnitude, double threshold);
+        static bool isAboveThreshold(float magnitude, float threshold);
 
     private:
-        static constexpr double THRESHOLD_MULTIPLIER = 2.0;
+        static constexpr float THRESHOLD_MULTIPLIER = 2.0f;
     };
 } // led
 

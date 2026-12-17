@@ -7,12 +7,12 @@
 #include <cmath>
 
 namespace audio {
-    double SignalProcessor::dcOffset = 2048.0;
+    float SignalProcessor::dcOffset = 2048.0f;
     bool SignalProcessor::dcOffsetCalculated = false;
 
     void SignalProcessor::calibrateDCOffset() {
         Serial.println("Calibrating DC offset");
-        double sum = 0.0;
+        float sum = 0.0;
         for (int i = 0; i < DC_OFFSET_SAMPLES; i++) {
             sum += analogRead(MIC_PIN);
             delay(1);
@@ -22,7 +22,7 @@ namespace audio {
         Serial.printf("DC offset calculated: %.2f\n", dcOffset);
     }
 
-    double SignalProcessor::getDCOffset() {
+    float SignalProcessor::getDCOffset() {
         if (!dcOffsetCalculated) {
             calibrateDCOffset();
         }
@@ -34,19 +34,26 @@ namespace audio {
     }
 
     void SignalProcessor::applyHammingWindow(
-        std::array<std::complex<double>, MIC_BUFFER_SIZE> &buffer
+        std::array<std::complex<float>, MIC_BUFFER_SIZE> &buffer
     ) {
+        // The window never changes: compute it once instead of 256 cos() per frame.
+        static const std::array<float, MIC_BUFFER_SIZE> window = [] {
+            std::array<float, MIC_BUFFER_SIZE> w{};
+            for (int i = 0; i < MIC_BUFFER_SIZE; i++) {
+                w[i] = 0.54f - 0.46f * std::cos(2.0f * static_cast<float>(M_PI) * i / (MIC_BUFFER_SIZE - 1));
+            }
+            return w;
+        }();
         for (int i = 0; i < MIC_BUFFER_SIZE; i++) {
-            const double window = 0.54 - 0.46 * cos(2.0 * M_PI * i / (MIC_BUFFER_SIZE - 1));
-            buffer[i] *= window;
+            buffer[i] *= window[i];
         }
     }
 
     void SignalProcessor::removeDCComponent(
-        std::array<std::complex<double>, MIC_BUFFER_SIZE> &fftOutput
+        std::array<std::complex<float>, MIC_BUFFER_SIZE> &fftOutput
     ) {
         // Delete DC and low frequency
-        fftOutput[0] = {0.0, 0.0};  // DC component
-        fftOutput[1] = {0.0, 0.0};  // Very low frequency
+        fftOutput[0] = {0.0f, 0.0f};  // DC component
+        fftOutput[1] = {0.0f, 0.0f};  // Very low frequency
     }
 } // audio

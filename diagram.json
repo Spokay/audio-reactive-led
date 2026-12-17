@@ -22,7 +22,7 @@
     }
   ],
   "connections": [
-    ["esp:D5", "neo:DIN", "green", ["h0"]],
+    ["esp:D23", "neo:DIN", "green", ["h0"]],
     ["esp:GND.1", "neo:GND", "black", ["h0"]],
     ["esp:VIN", "neo:VCC", "red", ["h0"]]
   ]

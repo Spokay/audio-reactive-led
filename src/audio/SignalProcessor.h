@@ -13,20 +13,20 @@ namespace audio {
     class SignalProcessor {
     public:
         static void calibrateDCOffset();
-        static double getDCOffset();
+        static float getDCOffset();
         static bool isDCOffsetCalculated();
 
         static void applyHammingWindow(
-            std::array<std::complex<double>, MIC_BUFFER_SIZE> &buffer
+            std::array<std::complex<float>, MIC_BUFFER_SIZE> &buffer
         );
 
         static void removeDCComponent(
-            std::array<std::complex<double>, MIC_BUFFER_SIZE> &fftOutput
+            std::array<std::complex<float>, MIC_BUFFER_SIZE> &fftOutput
         );
 
     private:
         static constexpr int DC_OFFSET_SAMPLES = 100;
-        static double dcOffset;
+        static float dcOffset;
         static bool dcOffsetCalculated;
     };
 } // audio

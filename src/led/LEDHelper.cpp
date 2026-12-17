@@ -12,7 +12,7 @@
 
 namespace led {
     void LEDHelper::updateLED(
-        const std::array<double, MATRIX_WIDTH> &columnValues,
+        const std::array<float, MATRIX_WIDTH> &columnValues,
         CRGB *leds
     ) {
         for (int x = 0; x < MATRIX_WIDTH; x++) {
@@ -40,15 +40,21 @@ namespace led {
         }
     }
 
-    std::array<double, MATRIX_WIDTH> LEDHelper::mapFrequenciesToColumnsMagnitudes(
-        const std::array<std::complex<double>, MIC_BUFFER_SIZE> &outputBuffer
+    std::array<float, MATRIX_WIDTH> LEDHelper::mapFrequenciesToColumnsMagnitudes(
+        const std::array<std::complex<float>, MIC_BUFFER_SIZE> &outputBuffer
     ) {
-        std::array<double, MATRIX_WIDTH> columnsValues{};
+        std::array<float, MATRIX_WIDTH> columnsValues{};
         constexpr int usableBins = MIC_BUFFER_SIZE / 2;
 
+        // Each bin's magnitude (a sqrt) is needed twice: compute it once.
+        std::array<float, usableBins> magnitudes{};
+        for (int i = 0; i < usableBins; ++i) {
+            magnitudes[i] = std::abs(outputBuffer[i]);
+        }
+
         // Dynamic threshold
-        const double noiseFloor = MagnitudeFilter::calculateNoiseFloor(outputBuffer);
-        const double threshold = MagnitudeFilter::calculateDynamicThreshold(noiseFloor);
+        const float noiseFloor = MagnitudeFilter::calculateNoiseFloor(magnitudes);
+        const float threshold = MagnitudeFilter::calculateDynamicThreshold(noiseFloor);
 
         for (int col = 0; col < MATRIX_WIDTH; ++col) {
             const float colRatio = static_cast<float>(col) / MATRIX_WIDTH;
@@ -64,10 +70,10 @@ namespace led {
             if (endIdx <= startIdx) endIdx = startIdx + 1;
             if (endIdx > usableBins) endIdx = usableBins;
 
-            double sum = 0.0;
+            float sum = 0.0f;
             int count = 0;
             for (int i = startIdx; i < endIdx; ++i) {
-                const double magnitude = std::abs(outputBuffer[i]);
+                const float magnitude = magnitudes[i];
 
                 if (MagnitudeFilter::isAboveThreshold(magnitude, threshold)) {
                     sum += magnitude;
@@ -75,7 +81,7 @@ namespace led {
                 }
             }
 
-            columnsValues[col] = (count > 0) ? (sum / count) : 0.0;
+            columnsValues[col] = (count > 0) ? (sum / count) : 0.0f;
         }
 
         return columnsValues;
